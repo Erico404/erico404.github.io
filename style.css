@@ -146,3 +146,23 @@ h1{width:fit-content;max-width:100%}
 /* V1.9 — lead with featured work, then browse the archive */
 .featured{margin-top:0;margin-bottom:42px}
 @media(max-width:680px){.featured{margin-top:0;margin-bottom:26px}}
+
+#player-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;letter-spacing:.035em;font-weight:400}
+#player .close{flex-shrink:0}
+
+/* V1.12 — persistent navigation */
+.topbar{position:sticky;top:0;z-index:7;background:rgba(19,14,27,.94);backdrop-filter:blur(12px);flex-shrink:0}
+.topbar .system{gap:8px;min-width:0}
+@media(max-width:900px){.topbar{flex-wrap:wrap;gap:4px}.topbar .system{flex-wrap:wrap;justify-content:flex-end;gap:3px}.topbar .text-button{padding-inline:6px}}
+@media(max-width:680px){.topbar .system{width:100%;justify-content:space-between;margin-left:0;gap:2px}.topbar .text-button{font-size:11px;padding-inline:4px;min-height:34px}}
+
+/* V1.14 — aligned system status */
+.system-status{display:flex;align-items:center;justify-content:center;gap:6px;flex:none;border-inline-start:1px solid rgba(116,98,126,.35);padding-inline-start:8px}
+.topbar #sound{display:grid;place-items:center;box-sizing:border-box;width:34px;height:34px;min-width:34px;min-height:34px;padding:0;flex:0 0 34px}
+#sound svg{display:block;width:18px;height:18px;flex:none}
+#sound[aria-pressed="false"] .sound-waves,#sound[aria-pressed="true"] .sound-slash{display:none}
+#sound[aria-pressed="false"]{color:var(--quiet)}
+.clock-stack{display:grid;grid-template-rows:8px 14px 8px;align-items:center;justify-items:center;gap:1px;line-height:1;white-space:nowrap;min-width:64px;height:32px}
+.topbar .clock-stack time{display:block;font-size:13px;line-height:14px;text-align:center;margin:0}
+.clock-caption{font-size:8px;line-height:8px;letter-spacing:-.025em;color:var(--quiet);opacity:.72}
+@media(max-width:680px){.system-status{gap:3px;padding-inline-start:4px}.clock-caption{font-size:7px}.clock-stack{min-width:53px}.topbar #sound{width:30px;min-width:30px;flex-basis:30px}}

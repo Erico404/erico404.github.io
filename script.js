@@ -34,6 +34,7 @@ if(typeof document!=="undefined") {
   const config=window.PORTFOLIO_CONFIG||{contacts:{},titles:{}};
   let data=[], active="folders", soundOn=false, audio=null, generation=0;
   let lang="en";
+  try { soundOn=localStorage.getItem("erico404-sound")==="on"; } catch {}
   try { if(localStorage.getItem("erico404-language")==="pt") lang="pt"; } catch {}
   const dictionary={
     en:{role:"VIDEO EDITING & MOTION DESIGN",tag1:"i think. i edit.",tag2:"and i struggle to do both.",selected:"SELECTED WORKS",viewAll:"View all",back:"‹ Back",archive:"erico404 / archive",loading:"Loading projects…",reading:"Reading directories…",directory:"directory",directories:"directories",project:"project",projects:"projects",unavailable:"Unavailable",failed:"Some lists unavailable",empty:"No projects available in this directory.",video:"Video",watch:"Watch on YouTube",contactHeading:"Get in touch.",contactIntro:"For creative projects and collaborations.",noContact:"Contact channels are not configured yet.",open:"Open",soundOn:"SOUND ON",soundOff:"SOUND OFF",home:"Erico404 home",clock:"Local time",folders:"Project folders",closeVideo:"Close video",closeContact:"Close contact",switchLang:"Switch language to Portuguese",title:"erico404 — Video Editing & Motion Design"},
@@ -43,12 +44,13 @@ if(typeof document!=="undefined") {
   const catName=cat=>lang==="pt"?cat.ptName:cat.name;
   const plural=n=>n+" "+t(n===1?"project":"projects");
   const fileCount=n=>String(n).padStart(2,"0")+" "+(lang==="pt"?(n===1?"arquivo":"arquivos"):(n===1?"file":"files"));
+  function updateSound(){ const button=$("sound"); button.setAttribute("aria-pressed",String(soundOn)); button.setAttribute("aria-label",lang==="pt"?"Som":"Sound"); button.title=t(soundOn?"soundOn":"soundOff"); }
   function localize(){
     document.documentElement.lang=lang==="pt"?"pt-BR":"en";
     document.title=t("title");
     const labels={"role":"role","tagline-first":"tag1","tagline-second":"tag2","selected-works":"selected","view-all":"viewAll","back":"back","archive":"archive","loading":"loading","watch":"watch","contact-heading":"contactHeading","contact-intro":"contactIntro"};
     Object.entries(labels).forEach(([id,key])=>$(id).textContent=t(key));
-    $("sound").textContent=t(soundOn?"soundOn":"soundOff");
+    updateSound();
     $("language").setAttribute("aria-label",t("switchLang"));
     $("lang-pt").classList.toggle("lang-active",lang==="pt");
     $("lang-en").classList.toggle("lang-active",lang==="en");
@@ -58,6 +60,8 @@ if(typeof document!=="undefined") {
     $("folders").setAttribute("aria-label",t("folders"));
     $("player").querySelector("[data-close]").setAttribute("aria-label",t("closeVideo"));
     $("contact-dialog").querySelector("[data-close]").setAttribute("aria-label",t("closeContact"));
+    $("featured-top").textContent=lang==="pt"?"Destaque":"Featured";
+    $("works-top").textContent=lang==="pt"?"Trabalhos":"Works";
     $("contact-top").textContent=lang==="pt"?"Contato":"Contact";
     $("art-quote").textContent=lang==="pt"?"acho que a vida em si é uma forma de arte.":"i think that life itself is a form of art.";
     $("contact-title").textContent=lang==="pt"?"Contato":"Contact";
@@ -76,9 +80,10 @@ if(typeof document!=="undefined") {
   if(config.soundFile){
     audio=new Audio(config.soundFile);audio.preload="none";audio.volume=.35;
     $("sound").hidden=false;
-    $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=t(soundOn?"soundOn":"soundOff");$("sound").setAttribute("aria-pressed",String(soundOn));sfx();});
+    updateSound();
+    $("sound").addEventListener("click",()=>{soundOn=!soundOn;try{localStorage.setItem("erico404-sound",soundOn?"on":"off");}catch{} if(!soundOn)audio.pause();updateSound();sfx();});
   }
-  function sfx(){if(soundOn&&audio){audio.currentTime=0;audio.play().catch(()=>{});}}
+  function sfx(){if(soundOn&&audio&&!player.open){audio.currentTime=0;audio.play().catch(()=>{});}}
   function renderFolders(){
     folderPanel.replaceChildren();
     data.forEach(cat=>{
@@ -104,6 +109,16 @@ if(typeof document!=="undefined") {
       if(focus) $("back").focus();
     } else if(focus)folderPanel.querySelector("button")?.focus();
   }
+  const titleRequests=new Map();
+  function fetchTitle(v){
+    if(!titleRequests.has(v.id)){
+      const request=fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(v.url))
+        .then(r=>r.ok?r.json():null).then(meta=>typeof meta?.title==="string"&&meta.title.trim()?meta.title:null).catch(()=>null);
+      titleRequests.set(v.id,request);
+      request.then(title=>{if(!title&&titleRequests.get(v.id)===request)titleRequests.delete(v.id);});
+    }
+    return titleRequests.get(v.id);
+  }
   function renderVideo(v,cat,index,token,target=projectPanel){
     const fallback=catName(cat)+" — "+t("video")+" "+(index+1);
     let title=config.titles?.[v.id]||fallback;
@@ -122,11 +137,8 @@ if(typeof document!=="undefined") {
     const info=el("div","project-info"),name=el("strong","",title);
     info.append(el("small","",catName(cat)),name);b.append(thumb,info);target.append(b);
     b.addEventListener("click",()=>{sfx();openVideo(v,title);});
-    // Optional metadata, never required for playback. CORS/network can block it.
-    if(!config.titles?.[v.id]){
-      fetch("https://www.youtube.com/oembed?format=json&url="+encodeURIComponent(v.url))
-        .then(r=>r.ok?r.json():null).then(meta=>{if(meta?.title&&generation===token){title=meta.title;name.textContent=title;}}).catch(()=>{});
-    }
+    // YouTube metadata takes priority; configured titles are offline fallbacks.
+    fetchTitle(v).then(actual=>{if(actual){title=actual;name.textContent=actual;}});
   }
   function renderFeatured(){
     $("featured-label").textContent=lang==="pt"?"PROJETO EM DESTAQUE":"FEATURED PROJECT";
@@ -144,17 +156,23 @@ if(typeof document!=="undefined") {
   function scheduleGlitch(){setTimeout(()=>{triggerGlitch();scheduleGlitch();},6000+Math.random()*6000);}
   scheduleGlitch();
   function openVideo(v,title){
+    $("player-title").textContent="MEDIA PLAYER // "+title.toUpperCase();$("player-title").title=title;
     $("video-title").textContent=title;$("watch").href=v.url;
     const frame=el("iframe");
     frame.title=title;frame.src="https://www.youtube-nocookie.com/embed/"+v.id+"?autoplay=0&playsinline=1";
     frame.allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen";
     frame.allowFullscreen=true;frame.referrerPolicy="strict-origin-when-cross-origin";
     $("video-frame").replaceChildren(frame);player.showModal();
+    fetchTitle(v).then(actual=>{
+      if(!actual||!player.open||frame.parentNode!==$("video-frame"))return;
+      $("player-title").textContent="MEDIA PLAYER // "+actual.toUpperCase();
+      $("player-title").title=actual;$("video-title").textContent=actual;frame.title=actual;
+    });
   }
   player.addEventListener("close",()=>{$("video-frame").replaceChildren();});
   [player,contact].forEach(dialog=>{
-    dialog.querySelector("[data-close]").addEventListener("click",()=>{sfx();dialog.close();});
-    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){sfx();dialog.close();}}});
+    dialog.querySelector("[data-close]").addEventListener("click",()=>{dialog.close();sfx();});
+    dialog.addEventListener("click",e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){dialog.close();sfx();}}});
   });
   function renderContacts(){
     const box=$("contact-links");box.replaceChildren();
@@ -196,6 +214,9 @@ if(typeof document!=="undefined") {
   function openContact(){sfx();renderContacts();if(!contact.open)contact.showModal();}
   $("contact").addEventListener("click",openContact);
   $("contact-top").addEventListener("click",openContact);
+  for(const [button,section] of [["featured-top","featured-section"],["works-top","works-section"]]){
+    $(button).addEventListener("click",()=>{sfx();const bar=document.querySelector(".topbar");const target=$(section);window.scrollTo({top:Math.max(0,window.scrollY+target.getBoundingClientRect().top-bar.offsetHeight-16),behavior:matchMedia("(prefers-reduced-motion: reduce)").matches?"instant":"smooth"});});
+  }
   $("back").addEventListener("click",()=>{sfx();show("folders");});
   $("view-all").addEventListener("click",()=>{sfx();show("all");});
   $("view-all").disabled=true;

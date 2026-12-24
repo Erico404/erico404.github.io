@@ -6,9 +6,9 @@
   <meta name="theme-color" content="#17121e">
   <meta name="description" content="Erico404 — video editing and motion design. Selected works in motion, visual storytelling and content editing.">
   <title>erico404 — Video Editing & Motion Design</title>
-  <link rel="stylesheet" href="style.css?v=1.9">
+  <link rel="stylesheet" href="style.css?v=1.14">
   <script src="config.js?v=1.8" defer></script>
-  <script src="script.js?v=1.8" defer></script>
+  <script src="script.js?v=1.14" defer></script>
 </head>
 <body>
   <div class="city" aria-hidden="true"></div>
@@ -16,7 +16,7 @@
   <main class="desktop">
     <header class="topbar">
       <a class="address" href="./" aria-label="Erico404 home"><span class="signal" aria-hidden="true">◈</span> erico404://portfolio</a>
-      <div class="system"><button id="language" type="button" class="text-button language" aria-label="Switch language to Portuguese" hidden><span id="lang-pt">PT</span><span class="lang-separator">/</span><span id="lang-en" class="lang-active">EN</span></button><button id="contact-top" class="text-button" type="button">Contact</button><button id="sound" class="text-button" type="button" aria-pressed="false" hidden>SOUND OFF</button><time id="clock" aria-label="Local time"></time></div>
+      <div class="system"><button id="language" type="button" class="text-button language" aria-label="Switch language to Portuguese" hidden><span id="lang-pt">PT</span><span class="lang-separator">/</span><span id="lang-en" class="lang-active">EN</span></button><button id="featured-top" class="text-button" type="button">Featured</button><button id="works-top" class="text-button" type="button">Works</button><button id="contact-top" class="text-button" type="button">Contact</button><div class="system-status"><button id="sound" class="text-button" type="button" aria-pressed="false" aria-label="Sound" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z"/><g class="sound-waves"><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/></g><path class="sound-slash" d="M3 3l18 18"/></svg></button><div class="clock-stack"><span class="clock-caption" lang="en">Present day</span><time id="clock" aria-label="Local time"></time><span class="clock-caption" lang="en">Present time</span></div></div></div>
     </header>
     <section class="hero">
       <div class="hero-inner">
@@ -25,8 +25,8 @@
         <p class="tagline"><span id="tagline-first">i think. i edit.</span><br><span id="tagline-second">and i struggle to do both.</span></p>
       </div>
     </section>
-    <section class="window featured" aria-labelledby="featured-label"><div class="titlebar"><span>▣ featured_project.exe</span><span class="titlebar-right" id="featured-label">FEATURED PROJECT</span></div><div id="featured-project" class="featured-project"></div></section>
-    <section class="window explorer" aria-label="Selected works">
+    <section id="featured-section" class="window featured" aria-labelledby="featured-label"><div class="titlebar"><span>▣ featured_project.exe</span><span class="titlebar-right" id="featured-label">FEATURED PROJECT</span></div><div id="featured-project" class="featured-project"></div></section>
+    <section id="works-section" class="window explorer" aria-label="Selected works">
       <div class="titlebar"><span class="window-mark" aria-hidden="true">▣</span><span>works.exe</span><span class="titlebar-right" id="selected-works">SELECTED WORKS</span></div>
       <div class="toolbar">
         <div class="path"><button id="back" type="button" class="text-button" hidden>‹ Back</button><span id="path">/works</span></div>
@@ -42,7 +42,7 @@
     <footer class="footer"><span>© <span id="year">2026</span> erico404</span><button id="contact" class="contact-button" type="button"><span aria-hidden="true">✉</span> Contact</button></footer>
   </main>
   <dialog id="player" class="window modal" aria-labelledby="player-title">
-    <div class="titlebar"><span class="window-mark" aria-hidden="true">▣</span><span id="player-title">media_player.exe</span><button class="close" type="button" data-close aria-label="Close video">×</button></div>
+    <div class="titlebar"><span class="window-mark" aria-hidden="true">▣</span><span id="player-title">MEDIA PLAYER</span><button class="close" type="button" data-close aria-label="Close video">×</button></div>
     <div id="video-frame" class="video-frame"></div>
     <div class="modal-details"><h2 id="video-title"></h2><a id="watch" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div>
   </dialog>
