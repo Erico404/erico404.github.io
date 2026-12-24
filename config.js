@@ -3,9 +3,9 @@
 window.PORTFOLIO_CONFIG = {
   soundFile: "assets/click.mp3",
   contacts: {
-    email: "",       // e.g. business@example.com
-    x: "",           // e.g. https://x.com/your-business-profile
-    discord: ""      // e.g. https://discord.com/users/YOUR_BUSINESS_ID
+    email: "contato.ericoeditor@gmail.com",       // e.g. business@example.com
+    x: "https://x.com/erico404",           // e.g. https://x.com/your-business-profile
+    discord: "https://discord.com/users/443065604363124737"      // e.g. https://discord.com/users/YOUR_BUSINESS_ID
   },
   titles: {
     "rI_7rKUWhoA": "Floating Cards — Visual Study 001",

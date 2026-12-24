@@ -58,7 +58,10 @@ if(typeof document!=="undefined") {
     $("folders").setAttribute("aria-label",t("folders"));
     $("player").querySelector("[data-close]").setAttribute("aria-label",t("closeVideo"));
     $("contact-dialog").querySelector("[data-close]").setAttribute("aria-label",t("closeContact"));
-    $("contact-top").textContent=lang==="pt"?"Contatos":"Contacts";
+    $("contact-top").textContent=lang==="pt"?"Contato":"Contact";
+    $("art-quote").textContent=lang==="pt"?"eu acho que a própria vida é uma forma de arte.":"i think that life itself is a form of art.";
+    $("contact-title").textContent=lang==="pt"?"Contato":"Contact";
+    $("contact").textContent=lang==="pt"?"✉ Contato":"✉ Contact";
     renderContacts();
     renderFeatured();
     if(data.length){renderFolders();show(active,false);}else $("status").textContent=t("reading");
@@ -106,8 +109,13 @@ if(typeof document!=="undefined") {
     const b=el("button","project");b.type="button";
     const thumb=el("div","thumb"),img=el("img");
     img.alt="";img.loading="lazy";img.referrerPolicy="strict-origin-when-cross-origin";
-    img.src="https://i.ytimg.com/vi/"+v.id+"/hqdefault.jpg";
-    img.addEventListener("error",()=>img.remove(),{once:true});
+    const sizes=["maxresdefault","sddefault","hqdefault"];
+    let attempt=0;
+    const next=()=>{if(++attempt<sizes.length)load();else img.remove();};
+    const load=()=>{img.src="https://i.ytimg.com/vi/"+v.id+"/"+sizes[attempt]+".jpg";};
+    img.addEventListener("error",next);
+    img.addEventListener("load",()=>{if(img.naturalWidth<=120)next();});
+    load();
     const play=el("span","play","▶");play.setAttribute("aria-hidden","true");
     thumb.append(img,play);
     const info=el("div","project-info"),name=el("strong","",title);
@@ -152,7 +160,7 @@ if(typeof document!=="undefined") {
     const c=config.contacts||{};
     const safeLink=(value,hosts)=>{try{const u=new URL(value);return u.protocol==="https:"&&hosts.includes(u.hostname)?u.href:null;}catch{return null;}};
     const channels=[
-      ["Email",typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?"mailto:"+c.email:null],
+      ["E-mail",typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?"mailto:"+c.email:null],
       ["X / Twitter",safeLink(c.x,["x.com","www.x.com","twitter.com","www.twitter.com"])],
       ["Discord",safeLink(c.discord,["discord.com","www.discord.com"])]
     ];
