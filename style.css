@@ -166,3 +166,22 @@ h1{width:fit-content;max-width:100%}
 .topbar .clock-stack time{display:block;font-size:13px;line-height:14px;text-align:center;margin:0}
 .clock-caption{font-size:8px;line-height:8px;letter-spacing:-.025em;color:var(--quiet);opacity:.72}
 @media(max-width:680px){.system-status{gap:3px;padding-inline-start:4px}.clock-caption{font-size:7px}.clock-stack{min-width:53px}.topbar #sound{width:30px;min-width:30px;flex-basis:30px}}
+
+/* V1.15 — compact two-row mobile HUD */
+@media(max-width:680px){
+ .topbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-rows:auto auto;gap:0 3px;padding:5px 9px;align-items:center}
+ .topbar .system{display:contents}
+ .topbar .address{grid-row:1;grid-column:1/4;white-space:nowrap;font-size:11px;letter-spacing:0;min-width:0}
+ .topbar .system-status{grid-row:1;grid-column:4;justify-self:end;border:0;padding:0;gap:2px}
+ .topbar #language{grid-row:2;grid-column:1;justify-self:start}
+ .topbar #featured-top{grid-row:2;grid-column:2}
+ .topbar #works-top{grid-row:2;grid-column:3}
+ .topbar #contact-top{grid-row:2;grid-column:4;justify-self:end}
+ .topbar .text-button{font-size:11px;min-height:40px;padding-inline:4px;white-space:nowrap}
+ .topbar #sound{width:32px;min-width:32px;height:40px;min-height:40px;flex-basis:32px}
+ .topbar .clock-stack{min-width:53px}
+ .featured .titlebar{gap:6px;font-size:13px;min-height:42px}
+ .featured .titlebar>span:first-child{white-space:nowrap}
+ .featured .titlebar-right{font-size:9px;text-align:right;letter-spacing:.04em}
+}
+@media(max-width:360px){.topbar .address{font-size:10px}.topbar .text-button{font-size:10px;padding-inline:2px}.topbar{padding-inline:6px}.featured .titlebar{font-size:12px}}
