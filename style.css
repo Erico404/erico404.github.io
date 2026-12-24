@@ -82,3 +82,15 @@ h1{font-size:clamp(64px,10vw,133px);line-height:.9;letter-spacing:-.085em;font-w
 #tagline-first{color:#e8dae9}
 @media(max-width:680px){.topbar{gap:6px;flex-wrap:wrap}.system{margin-left:auto;gap:5px}.language{padding:6px}.system #sound{font-size:11px}.address{font-size:11px}}
 @media(max-width:370px){.system{margin-left:0}.topbar{justify-content:space-between}.address{white-space:normal}}
+
+/* V1.2 */
+.desktop{width:min(1320px,calc(100% - 80px));max-width:1320px}
+.hero{flex:none;min-height:350px;padding-block:70px}
+.folders{grid-template-columns:repeat(2,minmax(0,1fr));padding:24px;gap:20px}
+.folder{min-height:220px;padding:32px 15px}
+.folder-icon{width:100px;height:66px}.folder strong{font-size:20px}.folder-desc{font-size:15px}.count{font-size:13px}
+.featured{margin-top:42px}.featured-project{padding:24px}.featured-project .project{display:block;width:100%}.featured-project .project-info{padding:20px}.featured-project .project-info strong{font-size:22px}.featured-project .project-info small{font-size:13px}.featured-project .play{width:68px;height:54px;font-size:24px}
+h1.glitch{animation:signal-glitch .22s steps(1,end)}
+@keyframes signal-glitch{0%,100%{transform:none}25%{transform:translateX(-3px) skewX(-2deg);text-shadow:4px 0 #b879ac,-4px 0 #79a5b8}50%{transform:translateX(3px);text-shadow:-3px 0 #b879ac,3px 0 #79a5b8}75%{transform:translateX(-1px)}}
+@media(max-width:680px){.desktop{width:calc(100% - 28px)}.hero{min-height:270px;padding:45px 9px 35px}.folders{grid-template-columns:1fr;padding:5px 10px;gap:0}.folder{min-height:110px;padding:13px 9px}.folder-icon{width:52px;height:36px}.folder strong{font-size:17px}.folder-desc{font-size:13px}.featured{margin-top:26px}.featured-project{padding:12px}.featured-project .project-info strong{font-size:17px}.featured-project .project-info{padding:12px}}
+@media(prefers-reduced-motion:reduce){h1.glitch{animation:none!important}}

@@ -1,8 +1,7 @@
 "use strict";
 const CATEGORIES = [
-  {key:"rigging-ui", name:"Motion Design", desc:"Animation, rigging & UI", ptName:"Motion Design", ptDesc:"Animação, rigging e UI"},
-  {key:"narrative", name:"Visual Storytelling", desc:"Narrative & cinematic editing", ptName:"Narrativa Visual", ptDesc:"Narrativa e edição cinematográfica"},
-  {key:"rhythm", name:"Content Editing", desc:"Dynamic editing & entertainment", ptName:"Edição de Conteúdo", ptDesc:"Edição dinâmica e entretenimento"}
+ {key:"long-form",name:"Long-form",desc:"YouTube, storytelling & entertainment",ptName:"Long-form",ptDesc:"YouTube, narrativa e entretenimento"},
+ {key:"short-form",name:"Short-form",desc:"Shorts, reels & vertical content",ptName:"Short-form",ptDesc:"Shorts, reels e conteúdo vertical"}
 ];
 function parseYouTube(line) {
   const raw=line.trim();
@@ -37,8 +36,8 @@ if(typeof document!=="undefined") {
   let lang="en";
   try { if(localStorage.getItem("erico404-language")==="pt") lang="pt"; } catch {}
   const dictionary={
-    en:{role:"VIDEO EDITING & MOTION DESIGN",tag1:"i think. i edit.",tag2:"and i struggle to do both.",selected:"SELECTED WORKS",viewAll:"View all",back:"‹ Back",archive:"erico404 / archive",loading:"Loading projects…",reading:"Reading directories…",directory:"directory",directories:"directories",project:"project",projects:"projects",unavailable:"Unavailable",failed:"Some lists unavailable",empty:"No projects available in this directory.",video:"Video",watch:"Watch on YouTube",contactHeading:"Get in touch.",contactIntro:"For creative projects and collaborations.",noContact:"Contact channels are not configured yet.",open:"Open",soundOn:"SOUND ON",soundOff:"SOUND OFF",home:"Erico404 home",clock:"Local time",folders:"Project folders",closeVideo:"Close video",closeContact:"Close contact",switchLang:"Switch language to Portuguese",title:"erico404 — Video Editing & Motion Design"},
-    pt:{role:"EDIÇÃO DE VÍDEO & MOTION DESIGN",tag1:"eu penso. eu edito.",tag2:"e tenho dificuldade nas duas coisas.",selected:"PROJETOS SELECIONADOS",viewAll:"Ver todos",back:"‹ Voltar",archive:"erico404 / arquivo",loading:"Carregando projetos…",reading:"Lendo diretórios…",directory:"diretório",directories:"diretórios",project:"projeto",projects:"projetos",unavailable:"Indisponível",failed:"Algumas listas indisponíveis",empty:"Nenhum projeto disponível neste diretório.",video:"Vídeo",watch:"Assistir no YouTube",contactHeading:"Entre em contato.",contactIntro:"Para projetos criativos e colaborações.",noContact:"Os canais de contato ainda não foram configurados.",open:"Abrir",soundOn:"SOM LIGADO",soundOff:"SOM DESLIGADO",home:"Início do Erico404",clock:"Hora local",folders:"Pastas de projetos",closeVideo:"Fechar vídeo",closeContact:"Fechar contato",switchLang:"Alterar idioma para inglês",title:"erico404 — Edição de Vídeo & Motion Design"}
+    en:{role:"VIDEO EDITING & MOTION DESIGN",tag1:"i think. i edit.",tag2:"and both take work.",selected:"SELECTED WORKS",viewAll:"View all",back:"‹ Back",archive:"erico404 / archive",loading:"Loading projects…",reading:"Reading directories…",directory:"directory",directories:"directories",project:"project",projects:"projects",unavailable:"Unavailable",failed:"Some lists unavailable",empty:"No projects available in this directory.",video:"Video",watch:"Watch on YouTube",contactHeading:"Get in touch.",contactIntro:"For creative projects and collaborations.",noContact:"Contact channels are not configured yet.",open:"Open",soundOn:"SOUND ON",soundOff:"SOUND OFF",home:"Erico404 home",clock:"Local time",folders:"Project folders",closeVideo:"Close video",closeContact:"Close contact",switchLang:"Switch language to Portuguese",title:"erico404 — Video Editing & Motion Design"},
+    pt:{role:"EDIÇÃO DE VÍDEO & MOTION DESIGN",tag1:"eu penso. eu edito.",tag2:"e os dois dão trabalho.",selected:"PROJETOS SELECIONADOS",viewAll:"Ver todos",back:"‹ Voltar",archive:"erico404 / arquivo",loading:"Carregando projetos…",reading:"Lendo diretórios…",directory:"diretório",directories:"diretórios",project:"projeto",projects:"projetos",unavailable:"Indisponível",failed:"Algumas listas indisponíveis",empty:"Nenhum projeto disponível neste diretório.",video:"Vídeo",watch:"Assistir no YouTube",contactHeading:"Entre em contato.",contactIntro:"Para projetos criativos e colaborações.",noContact:"Os canais de contato ainda não foram configurados.",open:"Abrir",soundOn:"SOM LIGADO",soundOff:"SOM DESLIGADO",home:"Início do Erico404",clock:"Hora local",folders:"Pastas de projetos",closeVideo:"Fechar vídeo",closeContact:"Fechar contato",switchLang:"Alterar idioma para inglês",title:"erico404 — Edição de Vídeo & Motion Design"}
   };
   const t=key=>dictionary[lang][key];
   const catName=cat=>lang==="pt"?cat.ptName:cat.name;
@@ -60,6 +59,7 @@ if(typeof document!=="undefined") {
     $("player").querySelector("[data-close]").setAttribute("aria-label",t("closeVideo"));
     $("contact-dialog").querySelector("[data-close]").setAttribute("aria-label",t("closeContact"));
     renderContacts();
+    renderFeatured();
     if(data.length){renderFolders();show(active,false);}else $("status").textContent=t("reading");
   }
   function el(tag, cls, text) {
@@ -99,7 +99,7 @@ if(typeof document!=="undefined") {
       if(focus) $("back").focus();
     } else if(focus)folderPanel.querySelector("button")?.focus();
   }
-  function renderVideo(v,cat,index,token){
+  function renderVideo(v,cat,index,token,target=projectPanel){
     const fallback=catName(cat)+" — "+t("video")+" "+(index+1);
     let title=config.titles?.[v.id]||fallback;
     const b=el("button","project");b.type="button";
@@ -110,7 +110,7 @@ if(typeof document!=="undefined") {
     const play=el("span","play","▶");play.setAttribute("aria-hidden","true");
     thumb.append(img,play);
     const info=el("div","project-info"),name=el("strong","",title);
-    info.append(el("small","",catName(cat)),name);b.append(thumb,info);projectPanel.append(b);
+    info.append(el("small","",catName(cat)),name);b.append(thumb,info);target.append(b);
     b.addEventListener("click",()=>{sfx();openVideo(v,title);});
     // Optional metadata, never required for playback. CORS/network can block it.
     if(!config.titles?.[v.id]){
@@ -118,6 +118,14 @@ if(typeof document!=="undefined") {
         .then(r=>r.ok?r.json():null).then(meta=>{if(meta?.title&&generation===token){title=meta.title;name.textContent=title;}}).catch(()=>{});
     }
   }
+  function renderFeatured(){
+    $("featured-label").textContent=lang==="pt"?"PROJETO EM DESTAQUE":"FEATURED PROJECT";
+    const target=$("featured-project");target.replaceChildren();
+    renderVideo({id:"rI_7rKUWhoA",url:"https://www.youtube.com/watch?v=rI_7rKUWhoA"},{name:"Motion Design / Rigging / UI",ptName:"Motion Design / Rigging / UI"},0,generation,target);
+  }
+  const heading=document.querySelector("h1");
+  function scheduleGlitch(){setTimeout(()=>{if(!document.hidden&&!matchMedia("(prefers-reduced-motion: reduce)").matches){heading.classList.add("glitch");setTimeout(()=>heading.classList.remove("glitch"),220);}scheduleGlitch();},6000+Math.random()*6000);}
+  scheduleGlitch();
   function openVideo(v,title){
     $("video-title").textContent=title;$("watch").href=v.url;
     const frame=el("iframe");
