@@ -122,3 +122,19 @@ h1{width:fit-content;max-width:100%}
 .project:hover .play{color:var(--accent)}
 @media(hover:hover) and (pointer:fine){.text-button:hover{box-shadow:inset 0 -1px var(--accent-line)}}
 @media(max-width:680px){.art-quote{padding:42px 12px 26px}}
+/* V1.6 — horizontal CRT ghosting, restrained amber */
+.cursor{color:#c8a5dc}
+:root{--ghost:2.5px 0 2px rgba(197,173,114,.45)}
+.text-button:hover,.contact-button:hover,.contact-link:hover,.close:hover{color:#e9d5ef;text-shadow:var(--ghost)}
+.folder:hover strong,.folder:focus-visible strong,.project:hover strong,.project:focus-visible strong,.address:hover,.text-button:focus-visible,.contact-button:focus-visible,.contact-link:focus-visible,#watch:hover,.language:hover span{ text-shadow:var(--ghost); }
+.contact-link{justify-content:flex-start;align-items:center;gap:10px;min-width:0}
+.contact-link .contact-value{color:inherit;flex:1;min-width:0;overflow-wrap:anywhere}
+.contact-link .contact-icon{color:inherit;flex:none}.contact-link .contact-arrow{color:var(--accent);flex:none}
+#art-quote{background:none;border:0;color:inherit;font:inherit;letter-spacing:inherit;line-height:1.7;padding:0;cursor:default}
+#art-quote:focus-visible{outline:1px dotted var(--accent);outline-offset:5px}
+#hidden-quote{position:relative;max-width:700px;margin:12px auto 0;min-height:3.4em;font-size:clamp(11px,1.1vw,14px);line-height:1.7;color:#a58eaf;opacity:0;visibility:hidden;transition:opacity .35s,visibility .35s;overflow:hidden;padding:0 20px;overflow-wrap:anywhere}
+.quote-zone.revealed #hidden-quote,.art-quote.revealed #hidden-quote{opacity:.85;visibility:visible;transition-delay:.4s}
+#hidden-copy{display:block}#hidden-echo{position:absolute;inset:0 20px;opacity:0;pointer-events:none}
+#hidden-quote.corrupted #hidden-copy{transform:translateX(var(--shift)) skewX(var(--skew)) scaleX(var(--stretch));filter:blur(.8px);text-shadow:7px 0 #b5a17c77,-5px 0 #8060a0;clip-path:inset(0 0 var(--cut) 0)}
+#hidden-quote.corrupted #hidden-echo{opacity:.85;transform:translateX(calc(var(--shift) * -.7));clip-path:inset(var(--cut) 0 0 0);color:#b5a17c}
+@media(prefers-reduced-motion:reduce){#hidden-quote.corrupted #hidden-copy{transform:none;filter:none;clip-path:none;text-shadow:none}#hidden-quote.corrupted #hidden-echo{display:none}}

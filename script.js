@@ -59,9 +59,10 @@ if(typeof document!=="undefined") {
     $("player").querySelector("[data-close]").setAttribute("aria-label",t("closeVideo"));
     $("contact-dialog").querySelector("[data-close]").setAttribute("aria-label",t("closeContact"));
     $("contact-top").textContent=lang==="pt"?"Contato":"Contact";
-    $("art-quote").textContent=lang==="pt"?"eu acho que a própria vida é uma forma de arte.":"i think that life itself is a form of art.";
+    $("art-quote").textContent=lang==="pt"?"acho que a vida em si é uma forma de arte.":"i think that life itself is a form of art.";
     $("contact-title").textContent=lang==="pt"?"Contato":"Contact";
     $("contact").textContent=lang==="pt"?"✉ Contato":"✉ Contact";
+    updateQuote();
     renderContacts();
     renderFeatured();
     if(data.length){renderFolders();show(active,false);}else $("status").textContent=t("reading");
@@ -159,14 +160,30 @@ if(typeof document!=="undefined") {
     const box=$("contact-links");box.replaceChildren();
     const c=config.contacts||{};
     const safeLink=(value,hosts)=>{try{const u=new URL(value);return u.protocol==="https:"&&hosts.includes(u.hostname)?u.href:null;}catch{return null;}};
+    const x=safeLink(c.x,["x.com","www.x.com","twitter.com","www.twitter.com"]);
     const channels=[
-      ["E-mail",typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?"mailto:"+c.email:null],
-      ["X / Twitter",safeLink(c.x,["x.com","www.x.com","twitter.com","www.twitter.com"])],
-      ["Discord",safeLink(c.discord,["discord.com","www.discord.com"])]
+      ["E-mail",typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?"mailto:"+c.email:null,c.email,"✉"],
+      ["X / Twitter",x,x?"@"+new URL(x).pathname.split("/").filter(Boolean)[0]:"","𝕏"],
+      ["Discord",safeLink(c.discord,["discord.com","www.discord.com"]),c.discordName||"Erico404","◈"]
     ];
-    channels.forEach(([label,href])=>{if(!href)return;const a=el("a","contact-link",label);a.href=href;if(!href.startsWith("mailto:")){a.target="_blank";a.rel="noopener noreferrer";}a.append(el("span","",t("open")));box.append(a);});
+    channels.forEach(([label,href,display,icon])=>{if(!href)return;const a=el("a","contact-link");a.href=href;a.setAttribute("aria-label",label+": "+display);if(!href.startsWith("mailto:")){a.target="_blank";a.rel="noopener noreferrer";}const mark=el("span","contact-icon",icon);mark.setAttribute("aria-hidden","true");const arrow=el("span","contact-arrow","↗");arrow.setAttribute("aria-hidden","true");a.append(mark,el("span","contact-value",label==="E-mail"?display:label+" · "+display),arrow);box.append(a);});
     if(!box.children.length)box.append(el("p","message",t("noContact")));
   }
+  const quote=$("art-quote"), zone=$("quote-zone"), hidden=$("hidden-quote"), copy=$("hidden-copy"), echo=$("hidden-echo");
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let quoteTimer, resetTimer, quoteActive=false, quotePinned=false;
+  const quoteText=()=>lang==="pt"?"eu penso. eu existo? isso é viver? não sei. será que realmente vivemos?":"i think. i exist? is that living? i don't know. are we really living?";
+  function updateQuote(){copy.textContent=quoteText();echo.textContent=quoteText();}
+  function resetSignal(){hidden.classList.remove("corrupted");updateQuote();}
+  function distort(){
+    if(!quoteActive||reduced.matches||document.hidden)return;
+    const random=(a,b)=>a+Math.random()*(b-a);
+    hidden.style.setProperty("--shift",random(-18,18)+"px");hidden.style.setProperty("--skew",random(-22,22)+"deg");hidden.style.setProperty("--stretch",random(.82,1.18));hidden.style.setProperty("--cut",random(5,48)+"%");
+    const chars=Array.from(quoteText());const glyphs="░▒▓/\\?_:";for(let i=0;i<Math.ceil(chars.length*.12);i++){const k=Math.floor(Math.random()*chars.length);if(chars[k]!==" ")chars[k]=glyphs[Math.floor(Math.random()*glyphs.length)];}echo.textContent=chars.join("");hidden.classList.add("corrupted");
+    resetTimer=setTimeout(resetSignal,random(160,340));quoteTimer=setTimeout(distort,random(650,2500));
+  }
+  function revealQuote(on){if(on===quoteActive)return;quoteActive=on;clearTimeout(quoteTimer);clearTimeout(resetTimer);resetSignal();zone.classList.toggle("revealed",on);quote.setAttribute("aria-expanded",String(on));hidden.setAttribute("aria-hidden",String(!on));if(on&&!reduced.matches)quoteTimer=setTimeout(distort,700);}
+  zone.addEventListener("pointerenter",e=>{if(e.pointerType!=="touch")revealQuote(true);});zone.addEventListener("pointerleave",()=>{if(!quotePinned&&document.activeElement!==quote)revealQuote(false);});quote.addEventListener("focus",()=>revealQuote(true));quote.addEventListener("blur",()=>{quotePinned=false;revealQuote(false);});quote.addEventListener("click",()=>{quotePinned=!quotePinned;revealQuote(quotePinned);});quote.addEventListener("keydown",e=>{if(e.key==="Escape"){quotePinned=false;revealQuote(false);}});document.addEventListener("visibilitychange",()=>{if(document.hidden){quotePinned=false;revealQuote(false);}});
   $("language").hidden=false;
   $("language").addEventListener("click",()=>{lang=lang==="en"?"pt":"en";try{localStorage.setItem("erico404-language",lang);}catch{};sfx();localize();});
   localize();
