@@ -1,8 +1,8 @@
 "use strict";
 const CATEGORIES = [
-  {key:"rigging-ui", name:"Motion Design", desc:"Animation, rigging & UI"},
-  {key:"narrative", name:"Visual Storytelling", desc:"Narrative & cinematic editing"},
-  {key:"rhythm", name:"Content Editing", desc:"Dynamic editing & entertainment"}
+  {key:"rigging-ui", name:"Motion Design", desc:"Animation, rigging & UI", ptName:"Motion Design", ptDesc:"Animação, rigging e UI"},
+  {key:"narrative", name:"Visual Storytelling", desc:"Narrative & cinematic editing", ptName:"Narrativa Visual", ptDesc:"Narrativa e edição cinematográfica"},
+  {key:"rhythm", name:"Content Editing", desc:"Dynamic editing & entertainment", ptName:"Edição de Conteúdo", ptDesc:"Edição dinâmica e entretenimento"}
 ];
 function parseYouTube(line) {
   const raw=line.trim();
@@ -34,7 +34,34 @@ if(typeof document!=="undefined") {
   const $=id=>document.getElementById(id);
   const config=window.PORTFOLIO_CONFIG||{contacts:{},titles:{}};
   let data=[], active="folders", soundOn=false, audio=null, generation=0;
-  const plural=n=>n+" project"+(n===1?"":"s");
+  let lang="en";
+  try { if(localStorage.getItem("erico404-language")==="pt") lang="pt"; } catch {}
+  const dictionary={
+    en:{role:"VIDEO EDITING & MOTION DESIGN",tag1:"i think. i edit.",tag2:"and i struggle to do both.",selected:"SELECTED WORKS",viewAll:"View all",back:"‹ Back",archive:"erico404 / archive",loading:"Loading projects…",reading:"Reading directories…",directory:"directory",directories:"directories",project:"project",projects:"projects",unavailable:"Unavailable",failed:"Some lists unavailable",empty:"No projects available in this directory.",video:"Video",watch:"Watch on YouTube",contactHeading:"Get in touch.",contactIntro:"For creative projects and collaborations.",noContact:"Contact channels are not configured yet.",open:"Open",soundOn:"SOUND ON",soundOff:"SOUND OFF",home:"Erico404 home",clock:"Local time",folders:"Project folders",closeVideo:"Close video",closeContact:"Close contact",switchLang:"Switch language to Portuguese",title:"erico404 — Video Editing & Motion Design"},
+    pt:{role:"EDIÇÃO DE VÍDEO & MOTION DESIGN",tag1:"eu penso. eu edito.",tag2:"e tenho dificuldade nas duas coisas.",selected:"PROJETOS SELECIONADOS",viewAll:"Ver todos",back:"‹ Voltar",archive:"erico404 / arquivo",loading:"Carregando projetos…",reading:"Lendo diretórios…",directory:"diretório",directories:"diretórios",project:"projeto",projects:"projetos",unavailable:"Indisponível",failed:"Algumas listas indisponíveis",empty:"Nenhum projeto disponível neste diretório.",video:"Vídeo",watch:"Assistir no YouTube",contactHeading:"Entre em contato.",contactIntro:"Para projetos criativos e colaborações.",noContact:"Os canais de contato ainda não foram configurados.",open:"Abrir",soundOn:"SOM LIGADO",soundOff:"SOM DESLIGADO",home:"Início do Erico404",clock:"Hora local",folders:"Pastas de projetos",closeVideo:"Fechar vídeo",closeContact:"Fechar contato",switchLang:"Alterar idioma para inglês",title:"erico404 — Edição de Vídeo & Motion Design"}
+  };
+  const t=key=>dictionary[lang][key];
+  const catName=cat=>lang==="pt"?cat.ptName:cat.name;
+  const catDesc=cat=>lang==="pt"?cat.ptDesc:cat.desc;
+  const plural=n=>n+" "+t(n===1?"project":"projects");
+  function localize(){
+    document.documentElement.lang=lang==="pt"?"pt-BR":"en";
+    document.title=t("title");
+    const labels={"role":"role","tagline-first":"tag1","tagline-second":"tag2","selected-works":"selected","view-all":"viewAll","back":"back","archive":"archive","loading":"loading","watch":"watch","contact-heading":"contactHeading","contact-intro":"contactIntro"};
+    Object.entries(labels).forEach(([id,key])=>$(id).textContent=t(key));
+    $("sound").textContent=t(soundOn?"soundOn":"soundOff");
+    $("language").setAttribute("aria-label",t("switchLang"));
+    $("lang-pt").classList.toggle("lang-active",lang==="pt");
+    $("lang-en").classList.toggle("lang-active",lang==="en");
+    document.querySelector(".address").setAttribute("aria-label",t("home"));
+    $("clock").setAttribute("aria-label",t("clock"));
+    document.querySelector(".explorer").setAttribute("aria-label",t("selected"));
+    $("folders").setAttribute("aria-label",t("folders"));
+    $("player").querySelector("[data-close]").setAttribute("aria-label",t("closeVideo"));
+    $("contact-dialog").querySelector("[data-close]").setAttribute("aria-label",t("closeContact"));
+    renderContacts();
+    if(data.length){renderFolders();show(active,false);}else $("status").textContent=t("reading");
+  }
   function el(tag, cls, text) {
     const node=document.createElement(tag);if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;
   }
@@ -44,7 +71,7 @@ if(typeof document!=="undefined") {
   if(config.soundFile){
     audio=new Audio(config.soundFile);audio.preload="none";audio.volume=.35;
     $("sound").hidden=false;
-    $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=soundOn?"SOUND ON":"SOUND OFF";$("sound").setAttribute("aria-pressed",String(soundOn));sfx();});
+    $("sound").addEventListener("click",()=>{soundOn=!soundOn;$("sound").textContent=t(soundOn?"soundOn":"soundOff");$("sound").setAttribute("aria-pressed",String(soundOn));sfx();});
   }
   function sfx(){if(soundOn&&audio){audio.currentTime=0;audio.play().catch(()=>{});}}
   function renderFolders(){
@@ -52,7 +79,7 @@ if(typeof document!=="undefined") {
     data.forEach(cat=>{
       const b=el("button","folder");b.type="button";
       const icon=el("span","folder-icon");icon.setAttribute("aria-hidden","true");
-      b.append(icon,el("strong","",cat.name),el("span","folder-desc",cat.desc),el("span","count",cat.failed?"Unavailable":plural(cat.videos.length)));
+      b.append(icon,el("strong","",catName(cat)),el("span","folder-desc",catDesc(cat)),el("span","count",cat.failed?t("unavailable"):plural(cat.videos.length)));
       b.addEventListener("click",()=>{sfx();show(cat.key);});folderPanel.append(b);
     });
   }
@@ -64,16 +91,16 @@ if(typeof document!=="undefined") {
     projectPanel.replaceChildren();
     const cats=home||key==="all"?data:[selected].filter(Boolean);
     const total=cats.reduce((n,c)=>n+c.videos.length,0);
-    $("status").textContent=home?data.length+" directories · "+plural(total):plural(total);
-    if(cats.some(c=>c.failed)) $("status").textContent+=" · Some lists unavailable";
+    $("status").textContent=home?data.length+" "+t(data.length===1?"directory":"directories")+" · "+plural(total):plural(total);
+    if(cats.some(c=>c.failed)) $("status").textContent+=" · "+t("failed");
     if(!home){
       cats.forEach(cat=>cat.videos.forEach((v,i)=>renderVideo(v,cat,i,token)));
-      if(!total) projectPanel.append(el("p","message","No projects available in this directory."));
+      if(!total) projectPanel.append(el("p","message",t("empty")));
       if(focus) $("back").focus();
     } else if(focus)folderPanel.querySelector("button")?.focus();
   }
   function renderVideo(v,cat,index,token){
-    const fallback=cat.name+" — Video "+(index+1);
+    const fallback=catName(cat)+" — "+t("video")+" "+(index+1);
     let title=config.titles?.[v.id]||fallback;
     const b=el("button","project");b.type="button";
     const thumb=el("div","thumb"),img=el("img");
@@ -83,7 +110,7 @@ if(typeof document!=="undefined") {
     const play=el("span","play","▶");play.setAttribute("aria-hidden","true");
     thumb.append(img,play);
     const info=el("div","project-info"),name=el("strong","",title);
-    info.append(el("small","",cat.name),name);b.append(thumb,info);projectPanel.append(b);
+    info.append(el("small","",catName(cat)),name);b.append(thumb,info);projectPanel.append(b);
     b.addEventListener("click",()=>{sfx();openVideo(v,title);});
     // Optional metadata, never required for playback. CORS/network can block it.
     if(!config.titles?.[v.id]){
@@ -113,10 +140,12 @@ if(typeof document!=="undefined") {
       ["X / Twitter",safeLink(c.x,["x.com","www.x.com","twitter.com","www.twitter.com"])],
       ["Discord",safeLink(c.discord,["discord.com","www.discord.com"])]
     ];
-    channels.forEach(([label,href])=>{if(!href)return;const a=el("a","contact-link",label);a.href=href;if(!href.startsWith("mailto:")){a.target="_blank";a.rel="noopener noreferrer";}a.append(el("span","","Open"));box.append(a);});
-    if(!box.children.length)box.append(el("p","message","Contact channels are not configured yet."));
+    channels.forEach(([label,href])=>{if(!href)return;const a=el("a","contact-link",label);a.href=href;if(!href.startsWith("mailto:")){a.target="_blank";a.rel="noopener noreferrer";}a.append(el("span","",t("open")));box.append(a);});
+    if(!box.children.length)box.append(el("p","message",t("noContact")));
   }
-  renderContacts();
+  $("language").hidden=false;
+  $("language").addEventListener("click",()=>{lang=lang==="en"?"pt":"en";try{localStorage.setItem("erico404-language",lang);}catch{};sfx();localize();});
+  localize();
   $("contact").addEventListener("click",()=>{sfx();contact.showModal();});
   $("back").addEventListener("click",()=>{sfx();show("folders");});
   $("view-all").addEventListener("click",()=>{sfx();show("all");});

@@ -16,17 +16,17 @@
   <main class="desktop">
     <header class="topbar">
       <a class="address" href="./" aria-label="Erico404 home"><span class="signal" aria-hidden="true">◈</span> erico404://portfolio</a>
-      <div class="system"><button id="sound" class="text-button" type="button" aria-pressed="false" hidden>SOUND OFF</button><time id="clock" aria-label="Local time"></time></div>
+      <div class="system"><button id="language" type="button" class="text-button language" aria-label="Switch language to Portuguese" hidden><span id="lang-pt">PT</span><span class="lang-separator">/</span><span id="lang-en" class="lang-active">EN</span></button><button id="sound" class="text-button" type="button" aria-pressed="false" hidden>SOUND OFF</button><time id="clock" aria-label="Local time"></time></div>
     </header>
     <section class="hero">
       <div class="hero-inner">
-        <p class="role">VIDEO EDITING &amp; MOTION DESIGN</p>
+        <p class="role" id="role">VIDEO EDITING &amp; MOTION DESIGN</p>
         <h1>erico404<span class="cursor" aria-hidden="true">_</span></h1>
-        <p class="tagline">i think. i edit.<br><span>and i struggle to do both.</span></p>
+        <p class="tagline"><span id="tagline-first">i think. i edit.</span><br><span id="tagline-second">and i struggle to do both.</span></p>
       </div>
     </section>
     <section class="window explorer" aria-label="Selected works">
-      <div class="titlebar"><span class="window-mark" aria-hidden="true">▣</span><span>works.exe</span><span class="titlebar-right">SELECTED WORKS</span></div>
+      <div class="titlebar"><span class="window-mark" aria-hidden="true">▣</span><span>works.exe</span><span class="titlebar-right" id="selected-works">SELECTED WORKS</span></div>
       <div class="toolbar">
         <div class="path"><button id="back" type="button" class="text-button" hidden>‹ Back</button><span id="path">/works</span></div>
         <button type="button" id="view-all" class="text-button">View all</button>
@@ -34,7 +34,7 @@
       <div id="folders" class="folders" aria-label="Project folders"></div>
       <div id="projects" class="projects" hidden></div>
       <p id="loading" class="message" role="status">Loading projects…</p>
-      <div class="statusbar"><span id="status" aria-live="polite">Reading directories…</span><span class="status-detail">erico404 / archive</span></div>
+      <div class="statusbar"><span id="status" aria-live="polite">Reading directories…</span><span class="status-detail" id="archive">erico404 / archive</span></div>
       <noscript><p class="message">Enable JavaScript to explore the projects.</p></noscript>
     </section>
     <footer class="footer"><span>© <span id="year">2026</span> erico404</span><button id="contact" class="contact-button" type="button"><span aria-hidden="true">✉</span> contact.exe</button></footer>
@@ -46,7 +46,7 @@
   </dialog>
   <dialog id="contact-dialog" class="window modal contact-modal" aria-labelledby="contact-title">
     <div class="titlebar"><span class="window-mark" aria-hidden="true">✉</span><span id="contact-title">contact.exe</span><button class="close" type="button" data-close aria-label="Close contact">×</button></div>
-    <div class="contact-content"><h2>Get in touch.</h2><p>For creative projects and collaborations.</p><div id="contact-links"></div></div>
+    <div class="contact-content"><h2 id="contact-heading">Get in touch.</h2><p id="contact-intro">For creative projects and collaborations.</p><div id="contact-links"></div></div>
   </dialog>
 </body>
 </html>
