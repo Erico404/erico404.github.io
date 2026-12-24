@@ -161,12 +161,18 @@ if(typeof document!=="undefined") {
     const c=config.contacts||{};
     const safeLink=(value,hosts)=>{try{const u=new URL(value);return u.protocol==="https:"&&hosts.includes(u.hostname)?u.href:null;}catch{return null;}};
     const x=safeLink(c.x,["x.com","www.x.com","twitter.com","www.twitter.com"]);
+    const email=typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?c.email:null;
+    const compose=email?"mailto:"+email:null;
     const channels=[
-      ["E-mail",typeof c.email==="string"&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(c.email)?"mailto:"+c.email:null,c.email,"✉"],
-      ["X / Twitter",x,x?"@"+new URL(x).pathname.split("/").filter(Boolean)[0]:"","𝕏"],
-      ["Discord",safeLink(c.discord,["discord.com","www.discord.com"]),c.discordName||"Erico404","◈"]
+      ["E-mail",compose,email,"mail"],
+      ["Twitter",x,x?"@"+new URL(x).pathname.split("/").filter(Boolean)[0]:"","x"],
+      ["Discord",safeLink(c.discord,["discord.com","www.discord.com"]),c.discordName||"Erico404","discord"]
     ];
-    channels.forEach(([label,href,display,icon])=>{if(!href)return;const a=el("a","contact-link");a.href=href;a.setAttribute("aria-label",label+": "+display);if(!href.startsWith("mailto:")){a.target="_blank";a.rel="noopener noreferrer";}const mark=el("span","contact-icon",icon);mark.setAttribute("aria-hidden","true");const arrow=el("span","contact-arrow","↗");arrow.setAttribute("aria-hidden","true");a.append(mark,el("span","contact-value",label==="E-mail"?display:label+" · "+display),arrow);box.append(a);});
+    const paths={mail:"M2 4h20v16H2z M2 4l10 9L22 4",x:"M4 3h5l11 18h-5z M20 3L4 21",discord:"M7 5L4 6Q1 11 2 17L7 20l2-3h6l2 3 5-3Q23 11 20 6l-3-1-1 2H8z M8 12h.1 M16 12h.1"};
+    channels.forEach(([label,href,display,icon])=>{if(!href)return;const a=el("a","contact-link");a.href=href;a.setAttribute("aria-label",label+": "+display);if(icon!=="mail"){a.target="_blank";a.rel="noopener noreferrer";}const mark=el("span","contact-icon");mark.setAttribute("aria-hidden","true");const ns="http://www.w3.org/2000/svg",svg=document.createElementNS(ns,"svg"),path=document.createElementNS(ns,"path");svg.setAttribute("viewBox","0 0 24 24");path.setAttribute("d",paths[icon]);path.setAttribute("fill","none");path.setAttribute("stroke","currentColor");path.setAttribute("stroke-width","1.8");path.setAttribute("stroke-linecap","round");path.setAttribute("stroke-linejoin","round");svg.append(path);mark.append(svg);const arrow=el("span","contact-arrow","↗");arrow.setAttribute("aria-hidden","true");const value=el("span","contact-value",label==="E-mail"?display:label+" · "+display);a.append(mark,value);
+      if(icon!=="mail"){a.append(arrow);box.append(a);return;}
+      const row=el("div","email-row");row.append(a);const copy=el("button","email-copy");copy.type="button";const caption=lang==="pt"?"Copiar e-mail":"Copy email";copy.title=caption;copy.setAttribute("aria-label",caption);copy.innerHTML='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="1"/><path d="M16 8V4H4v12h4"/></svg>';const status=el("span","email-copy-status");status.setAttribute("role","status");row.append(copy,status);box.append(row);let timer;copy.addEventListener("click",async()=>{clearTimeout(timer);try{await navigator.clipboard.writeText(email);status.textContent=lang==="pt"?"Copiado!":"Copied!";}catch{const selection=window.getSelection();if(selection){const range=document.createRange();range.selectNodeContents(value);selection.removeAllRanges();selection.addRange(range);}status.textContent=lang==="pt"?"Pressione Ctrl+C":"Press Ctrl+C";}timer=setTimeout(()=>{status.textContent="";},2500);});
+    });
     if(!box.children.length)box.append(el("p","message",t("noContact")));
   }
   const quote=$("art-quote"), zone=$("quote-zone"), hidden=$("hidden-quote"), copy=$("hidden-copy"), echo=$("hidden-echo");
