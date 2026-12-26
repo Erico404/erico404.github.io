@@ -143,8 +143,11 @@ if(typeof document!=="undefined") {
   function renderFeatured(){
     $("featured-label").textContent=lang==="pt"?"PROJETO EM DESTAQUE":"FEATURED PROJECT";
     const target=$("featured-project");target.replaceChildren();
-    renderVideo({id:"rI_7rKUWhoA",url:"https://www.youtube.com/watch?v=rI_7rKUWhoA"},{name:"Motion Design / Rigging / UI",ptName:"Motion Design / Rigging / UI"},0,generation,target);
+    const v=parseYouTube("https://www.youtube.com/watch?v="+(config.featuredVideo||"QSzn6DAgdQ0"));
+    const category=config.featuredCategory||"Video Editing / Motion Design / Art Direction";
+    if(v) renderVideo(v,{name:category,ptName:category},0,generation,target);
   }
+
   const heading=document.querySelector("h1");
   let glitchEnd;
   function triggerGlitch(){
